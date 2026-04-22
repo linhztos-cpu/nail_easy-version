@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>指尖上的藝術家 - 互動專題</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@300;400;700&display=swap');
+        body { font-family: 'Noto Sans TC', sans-serif; background-color: #fff5f7; }
+        .glass-card { background: rgba(255, 255, 255, 0.9); backdrop-filter: blur(10px); transition: all 0.3s ease; }
+        .stat-bar { transition: width 0.5s ease-in-out; }
+        .scenario-enter { animation: slideIn 0.4s ease-out; }
+        
+        /* 閃紅光動畫設計 */
+        @keyframes danger-pulse {
+            0% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.7); border-color: rgba(239, 68, 68, 0.5); }
+            50% { box-shadow: 0 0 20px 10px rgba(239, 68, 68, 0.3); border-color: rgba(239, 68, 68, 1); }
+            100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.7); border-color: rgba(239, 68, 68, 0.5); }
+        }
+        .is-danger {
+            animation: danger-pulse 1.5s infinite;
+            background: rgba(254, 242, 242, 0.95);
+        }
+
+        @keyframes slideIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+    </style>
+</head>
+<body class="text-slate-800 pb-12">
+
+    <!-- Header -->
+    <header class="bg-white border-b border-pink-100 py-8 px-4 text-center mb-8 shadow-sm">
+        <h1 class="text-3xl md:text-4xl font-bold text-pink-600 mb-2">指尖上的藝術家</h1>
+        <p class="text-slate-500">深入解析美甲師職業背後的酸甜苦辣</p>
+    </header>
+
+    <main class="max-w-4xl mx-auto px-4 space-y-12">
+        
+        <!-- Section: Survival Game -->
+        <section id="survival-game-container" class="glass-card p-6 md:p-10 rounded-[2.5rem] shadow-xl border-4 border-white relative overflow-hidden">
+            <!-- Start Overlay -->
+            <div id="game-start-overlay" class="absolute inset-0 z-50 bg-white flex flex-col items-center justify-center p-8 text-center">
+                <div class="w-20 h-20 bg-blue-100 text-blue-500 rounded-3xl flex items-center justify-center mb-6 text-3xl shadow-inner">
+                    <i class="fas fa-briefcase"></i>
+                </div>
+                <h2 class="text-2xl font-bold text-slate-800 mb-4">美甲職人生存戰</h2>
+                <p class="text-slate-600 mb-8 max-w-md">
+                    歡迎來到美甲職場。作為一名新進美甲師，你將面臨各種決策。<br>
+                    請在追求<b>金錢</b>的同時，守護好你的<b>健康</b>與<b>專業</b>。<br>
+                    <span class="text-red-500 font-bold italic">警語：若任一指標降至 0，你的職涯將被迫終結！</span>
+                </p>
+                <button onclick="startSurvivalGame()" class="bg-blue-600 hover:bg-blue-700 text-white px-10 py-4 rounded-full font-bold shadow-lg transition-all transform active:scale-95">
+                    進入職場挑戰
+                </button>
+            </div>
+
+            <!-- Game Stats Header -->
+            <div id="game-header" class="grid grid-cols-3 gap-4 mb-8">
+                <div class="space-y-1 text-center md:text-left">
+                    <div class="flex flex-col md:flex-row justify-between text-xs font-bold text-green-600 uppercase px-1">
+                        <span><i class="fas fa-wallet mr-1"></i> 金錢</span>
+                        <span id="stat-money-val">50</span>
+                    </div>
+                    <div class="w-full bg-slate-200 h-2.5 rounded-full overflow-hidden border border-slate-100">
+                        <div id="stat-money-bar" class="stat-bar bg-green-500 h-full" style="width: 50%"></div>
+                    </div>
+                </div>
+                <div class="space-y-1 text-center md:text-left">
+                    <div class="flex flex-col md:flex-row justify-between text-xs font-bold text-red-600 uppercase px-1">
+                        <span><i class="fas fa-heartbeat mr-1"></i> 健康</span>
+                        <span id="stat-health-val">80</span>
+                    </div>
+                    <div class="w-full bg-slate-200 h-2.5 rounded-full overflow-hidden border border-slate-100">
+                        <div id="stat-health-bar" class="stat-bar bg-red-500 h-full" style="width: 80%"></div>
+                    </div>
+                </div>
+                <div class="space-y-1 text-center md:text-left">
+                    <div class="flex flex-col md:flex-row justify-between text-xs font-bold text-blue-600 uppercase px-1">
+                        <span><i class="fas fa-graduation-cap mr-1"></i> 專業</span>
+                        <span id="stat-pro-val">30</span>
+                    </div>
+                    <div class="w-full bg-slate-200 h-2.5 rounded-full overflow-hidden border border-slate-100">
+                        <div id="stat-pro-bar" class="stat-bar bg-blue-500 h-full" style="width: 30%"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Scenario Content -->
+            <div id="scenario-container" class="min-h-[320px] flex flex-col justify-center">
+                <div id="scenario-card" class="scenario-enter">
+                    <div class="flex items-center gap-2 mb-4">
+                        <span id="scenario-step" class="bg-blue-100 text-blue-600 text-[10px] px-2 py-0.5 rounded-full font-bold uppercase">Step 1</span>
+                        <h3 id="scenario-title" class="text-xl font-bold text-slate-800 border-l-4 border-blue-500 pl-3">載入中...</h3>
+                    </div>
+                    <p id="scenario-desc" class="text-slate-600 mb-8 leading-relaxed text-base"></p>
+                    <div id="options-list" class="space-y-3">
+                        <!-- Options injected by JS -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- Game Over Screen -->
+            <div id="game-over-screen" class="hidden absolute inset-0 z-[60] bg-slate-900/95 flex flex-col items-center justify-center p-8 text-center text-white">
+                <div id="end-icon" class="text-5xl mb-6"></div>
+                <h2 id="death-title" class="text-3xl font-bold mb-4">職業生涯終結</h2>
+                <p id="death-msg" class="mb-10 text-slate-300 max-w-sm"></p>
+                <button onclick="location.reload()" class="bg-white text-slate-900 px-10 py-3 rounded-full font-bold hover:bg-slate-200 transition-colors">
+                    重新開始挑戰
+                </button>
+            </div>
+        </section>
+
+    </main>
+
+    <footer class="mt-12 text-center text-slate-400 text-xs px-4">
+        <p>© 指尖上的藝術家 - 數位專題 | 根據大學報報導整理</p>
+    </footer>
+
+    <script>
+        // Game State
+        let stats = { money: 50, health: 80, pro: 30 };
+        let currentStep = 0;
+
+        const scenarios = [
+            {
+                title: "【學徒期的抉擇】",
+                desc: "你剛進入店內當助教，每日工時長且薪水只有基本車馬費。老闆要求你在下班後留下來練習，你打算？",
+                options: [
+                    { text: "咬牙練習到深夜（專業 +20, 健康 -20, 金錢 -5）", effect: { pro: 20, health: -20, money: -5 } },
+                    { text: "準時下班休息打工（專業 +0, 健康 +10, 金錢 +15）", effect: { pro: 0, health: 10, money: 15 } },
+                    { text: "自費買課程回家看（專業 +10, 健康 -5, 金錢 -20）", effect: { pro: 10, health: -5, money: -20 } }
+                ]
+            },
+            {
+                title: "【高單價接單機會】",
+                desc: "顧客要求施作複雜的手繪花卉，但你最近感到手腕痠麻。完成這單能獲得高額抽成，你會？",
+                options: [
+                    { text: "忍痛接單堅持完成（專業 +10, 健康 -30, 金錢 +30）", effect: { pro: 10, health: -30, money: 30 } },
+                    { text: "推薦給同事，自己休息（專業 -5, 健康 +20, 金錢 +0）", effect: { pro: -5, health: 20, money: 0 } },
+                    { text: "嘗試溝通簡化款式（專業 +5, 健康 -10, 金錢 +10）", effect: { pro: 5, health: -10, money: 10 } }
+                ]
+            },
+            {
+                title: "【硬體升級決策】",
+                desc: "打磨粉塵讓你不適。你想自費購買昂貴的強效集塵器來保護氣管，但這將耗費你大半積蓄。",
+                options: [
+                    { text: "購買設備保護呼吸道（專業 +5, 健康 +30, 金錢 -40）", effect: { pro: 5, health: 30, money: -40 } },
+                    { text: "繼續忍耐使用舊設備（專業 +0, 健康 -25, 金錢 +0）", effect: { pro: 0, health: -25, money: 0 } },
+                    { text: "買便宜效果普通的款式（專業 +0, 健康 +10, 金錢 -15）", effect: { pro: 0, health: 10, money: -15 } }
+                ]
+            },
+            {
+                title: "【進修課程的挑戰】",
+                desc: "現在流行「日系透明暈染」，這需要報名昂貴的研習課才能學會。你會投資這筆學費嗎？",
+                options: [
+                    { text: "報名研習並全心練習（專業 +40, 健康 -15, 金錢 -30）", effect: { pro: 40, health: -15, money: -30 } },
+                    { text: "看網路影片勉強模仿（專業 +15, 健康 -5, 金錢 +0）", effect: { pro: 15, health: -5, money: 0 } },
+                    { text: "放棄該技術，主打舊款（專業 -20, 健康 +0, 金錢 +5）", effect: { pro: -20, health: 0, money: 5 } }
+                ]
+            },
+            {
+                title: "【忙碌節日的應對】",
+                desc: "農曆年前預約爆滿，如果你連續 12 小時接客可大賺一筆，但也可能讓頸椎病復發。",
+                options: [
+                    { text: "全接！為了年終獎金（專業 +5, 健康 -40, 金錢 +50）", effect: { pro: 5, health: -40, money: 50 } },
+                    { text: "每兩小時空出休息時間（專業 +0, 健康 +10, 金錢 +20）", effect: { pro: 0, health: 10, money: 20 } },
+                    { text: "婉拒一半客人保養身體（專業 -10, 健康 +30, 金錢 +5）", effect: { pro: -10, health: 30, money: 5 } }
+                ]
+            }
+        ];
+
+        function startSurvivalGame() {
+            document.getElementById('game-start-overlay').classList.add('hidden');
+            renderScenario();
+        }
+
+        function renderScenario() {
+            if (currentStep >= scenarios.length) {
+                endGame("職人勝利！", "你成功在充滿挑戰的環境中生存下來，並找到了金錢、健康與專業的平衡點。恭喜你成為一名成熟的美甲師！", "🏆");
+                return;
+            }
+
+            const data = scenarios[currentStep];
+            const card = document.getElementById('scenario-card');
+            
+            card.classList.remove('scenario-enter');
+            void card.offsetWidth; 
+            card.classList.add('scenario-enter');
+
+            document.getElementById('scenario-step').innerText = `Step ${currentStep + 1} / 5`;
+            document.getElementById('scenario-title').innerText = data.title;
+            document.getElementById('scenario-desc').innerText = data.desc;
+            
+            const list = document.getElementById('options-list');
+            list.innerHTML = '';
+            
+            data.options.forEach((opt) => {
+                const btn = document.createElement('button');
+                btn.className = "w-full text-left p-4 bg-white hover:bg-blue-50 border border-slate-200 rounded-2xl transition-all shadow-sm flex justify-between items-center group";
+                btn.innerHTML = `
+                    <span class="text-sm font-medium group-hover:text-blue-600">${opt.text}</span>
+                    <i class="fas fa-chevron-right text-slate-300 group-hover:text-blue-400"></i>
+                `;
+                btn.onclick = () => selectOption(opt.effect);
+                list.appendChild(btn);
+            });
+        }
+
+        function selectOption(effect) {
+            stats.money += effect.money;
+            stats.health += effect.health;
+            stats.pro += effect.pro;
+
+            stats.money = Math.min(Math.max(stats.money, 0), 100);
+            stats.health = Math.min(Math.max(stats.health, 0), 100);
+            stats.pro = Math.min(Math.max(stats.pro, 0), 100);
+
+            updateBars();
+            checkDangerStatus();
+
+            if (stats.money <= 0) return endGame("經濟破產", "你的收入入不敷出，無法支撐材料費與生活費，被迫轉職。", "💸");
+            if (stats.health <= 0) return endGame("身體垮了", "嚴重的職業病發作，你的手部震顫與脊椎疼痛讓你無法再執業。", "🚑");
+            if (stats.pro <= 0) return endGame("專業失格", "你的技術被市場淘汰，店面因為缺乏特色而倒閉。", "🚫");
+
+            currentStep++;
+            renderScenario();
+        }
+
+        function checkDangerStatus() {
+            const container = document.getElementById('survival-game-container');
+            const isDanger = stats.money < 25 || stats.health < 25 || stats.pro < 25;
+            
+            if (isDanger) {
+                container.classList.add('is-danger');
+            } else {
+                container.classList.remove('is-danger');
+            }
+        }
+
+        function updateBars() {
+            document.getElementById('stat-money-val').innerText = stats.money;
+            document.getElementById('stat-money-bar').style.width = stats.money + '%';
+            document.getElementById('stat-health-val').innerText = stats.health;
+            document.getElementById('stat-health-bar').style.width = stats.health + '%';
+            document.getElementById('stat-pro-val').innerText = stats.pro;
+            document.getElementById('stat-pro-bar').style.width = stats.pro + '%';
+        }
+
+        function endGame(title, msg, icon) {
+            document.getElementById('survival-game-container').classList.remove('is-danger');
+            document.getElementById('game-over-screen').classList.remove('hidden');
+            document.getElementById('death-title').innerText = title;
+            document.getElementById('death-msg').innerText = msg;
+            document.getElementById('end-icon').innerText = icon;
+            
+            if (title === "職人勝利！") {
+                document.getElementById('game-over-screen').classList.replace('bg-slate-900/95', 'bg-blue-900/95');
+            }
+        }
+    </script>
+</body>
+</html>
